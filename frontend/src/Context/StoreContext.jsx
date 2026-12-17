@@ -5,8 +5,9 @@ export const StoreContext = createContext(null);
 
 const StoreContextProvider = (props) => {
 
-    const url = "http://localhost:4000"
+    const url = (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/+$/, "");
     const [food_list, setFoodList] = useState([]);
+    const [foodError, setFoodError] = useState(false);
     const [cartItems, setCartItems] = useState({});
     const [token, setToken] = useState("")
     const [searchQuery, setSearchQuery] = useState("");
@@ -50,16 +51,19 @@ const StoreContextProvider = (props) => {
 
     const fetchFoodList = async () => {
         try {
+            setFoodError(false);
             const response = await axios.get(url + "/api/food/list");
             setFoodList(Array.isArray(response.data?.data) ? response.data.data : []);
         } catch (error) {
+            setFoodError(true);
             setFoodList([]);
         }
     }
 
     const loadCartData = async (token) => {
         try {
-            const response = await axios.post(url + "/api/cart/get", {}, { headers: token });
+            const headers = typeof token === "string" ? { token } : token;
+            const response = await axios.post(url + "/api/cart/get", {}, { headers });
             if (response.data?.success && response.data?.cartData) {
                 setCartItems(response.data.cartData);
             } else {
@@ -87,6 +91,7 @@ const StoreContextProvider = (props) => {
     const contextValue = {
         url,
         food_list,
+        foodError,
         menu_list,
         cartItems,
         addToCart,

@@ -5,7 +5,7 @@ import { StoreContext } from '../../Context/StoreContext'
 
 const FoodDisplay = ({category}) => {
 
-  const {food_list, searchQuery} = useContext(StoreContext);
+  const {food_list, foodError, searchQuery} = useContext(StoreContext);
 
   const query = (searchQuery || "").trim().toLowerCase();
   const items = (food_list || []).filter((item) => {
@@ -24,7 +24,9 @@ const FoodDisplay = ({category}) => {
           <FoodItem key={item._id} image={item.image} name={item.name} desc={item.description} price={item.price} id={item._id}/>
         ))}
       </div>
-      {query && items.length === 0 && (
+      {foodError && items.length === 0 ? (
+        <p className='food-display-empty'>Unable to load menu items right now. Please check your connection or backend URL.</p>
+      ) : query && items.length === 0 && (
         <p className='food-display-empty'>No dishes found. Try a different name or category.</p>
       )}
     </div>
